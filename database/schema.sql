@@ -188,7 +188,7 @@ CREATE TABLE Complaints (
         REFERENCES Departments(department_id),
 
     FOREIGN KEY (city_id)
-        REFERENCES Cities(city_id),
+        REFERENCES Cities(city_id)
 
     
 
