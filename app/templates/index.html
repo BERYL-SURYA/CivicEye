@@ -1,0 +1,90 @@
+{% extends "base.html" %} {% block title %}CivicEye - Smart Public Issue Management{% endblock %} {% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>
+            Building Better Cities,<br>
+            <span>One Report at a Time.</span>
+        </h1>
+
+        <p>
+            CivicEye connects citizens, municipal authorities and maintenance workers to identify and resolve public infrastructure problems efficiently.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="{{ url_for('auth.register') }}" class="primary-btn">
+                Report an Issue
+            </a>
+
+            <a href="{{ url_for('auth.login') }}" class="secondary-btn">
+                Login
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="features">
+
+    <h2>How CivicEye Works</h2>
+
+    <p class="section-description">
+        A smarter approach to public issue management.
+    </p>
+
+    <div class="feature-container">
+
+        <div class="feature-card">
+
+            <h3>01. Report Issues</h3>
+
+            <p>
+                Citizens can report potholes, garbage, drainage problems and other public issues.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <h3>02. Official Action</h3>
+
+            <p>
+                Municipal officials review complaints and assign appropriate maintenance teams.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <h3>03. Track Progress</h3>
+
+            <p>
+                Citizens can track complaints while workers update their task progress.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="about">
+
+    <h2>Why CivicEye?</h2>
+
+    <p>
+        Our mission is to improve public infrastructure management through technology, geographical intelligence and transparent communication.
+    </p>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="container">
+
+    <h2>Complaint Tracking</h2>
+
+    <!-- COMPLAINT INFORMATION -->
+
+    <div class="card">
+
+        <h3>Complaint Information</h3>
+
+        <p><strong>Complaint Number:</strong> {{ complaint.complaint_number }}</p>
+
+        <p><strong>Category:</strong> {{ complaint.category_name }}</p>
+
+        <p><strong>Description:</strong> {{ complaint.description }}</p>
+
+        <p>
+            <strong>Current Status:</strong> {{ complaint.status.replace('_', ' ') }}
+        </p>
+
+        <p><strong>Reported On:</strong> {{ complaint.created_at }}</p>
+
+    </div>
+
+
+    <!-- STATUS TIMELINE -->
+
+    <div class="card">
+
+        <h3>Complaint Progress</h3>
+
+        {% set stages = [ 'REPORTED', 'VERIFIED', 'IN_PROGRESS', 'COMPLETED', 'CLOSURE_VERIFIED' ] %} {% set status_order = { 'REPORTED': 0, 'VERIFIED': 1, 'IN_PROGRESS': 2, 'COMPLETED': 3, 'CLOSURE_VERIFIED': 4 } %} {% set current_status = complaint.status %}
+        {% if current_status == 'REJECTED' %}
+
+        <div class="timeline-item">
+            <h4>Complaint Rejected</h4>
+            <p>Your complaint was rejected by an official.</p>
+        </div>
+
+        {% else %}
+
+        <div class="timeline">
+
+            {% for stage in stages %} {% set stage_index = loop.index0 %} {% set current_index = status_order.get(current_status, -1) %}
+
+            <div class="timeline-item">
+
+                {% if stage_index
+                < current_index %} <span class="timeline-dot completed">✓</span>
+
+                    {% elif stage_index == current_index %}
+
+                    <span class="timeline-dot active">●</span> {% else %}
+
+                    <span class="timeline-dot pending">○</span> {% endif %}
+
+                    <div class="timeline-content">
+
+                        <h4>{{ stage.replace('_', ' ') }}</h4>
+
+                        {% set stage_history = namespace(found=false) %} {% for item in history %} {% if item.new_status == stage %} {% set stage_history.found = true %}
+
+                        <p>
+                            Updated by: {{ item.changed_by_name or 'Official' }}
+                        </p>
+
+                        <p>
+                            Date: {{ item.changed_at }}
+                        </p>
+
+                        {% if item.remarks %}
+                        <p>Remarks: {{ item.remarks }}</p>
+                        {% endif %} {% endif %} {% endfor %} {% if stage == 'REPORTED' and not stage_history.found %}
+
+                        <p>Reported on: {{ complaint.created_at }}</p>
+
+                        {% elif not stage_history.found %}
+
+                        <p>Awaiting completion</p>
+
+                        {% endif %}
+
+                    </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <a href="{{ url_for('auth.dashboard') }}" class="nav-button">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

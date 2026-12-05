@@ -1,0 +1,116 @@
+{% extends "base.html" %} {% block title %}Citizen Dashboard | CivicEye{% endblock %} {% block content %}
+
+<div class="dashboard-container">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Welcome, {{ session.get('full_name') }}!</h1>
+            <p>Manage and track your reported public issues.</p>
+        </div>
+
+        <a href="{{ url_for('complaints.report_issue') }}" class="report-btn">
+    + Report New Issue
+</a>
+    </div>
+
+    <!-- Statistics Cards -->
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Complaints</h3>
+            <p>{{ stats.total or 0 }}</p>
+        </div>
+
+        <div class="stat-card pending">
+            <h3>Pending</h3>
+            <p>{{ stats.pending or 0 }}</p>
+        </div>
+
+        <div class="stat-card progress">
+            <h3>In Progress</h3>
+            <p>{{ stats.in_progress or 0 }}</p>
+        </div>
+
+        <div class="stat-card resolved">
+            <h3>Resolved</h3>
+            <p>{{ stats.resolved or 0 }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- Recent Complaints -->
+
+    <div class="complaints-section">
+
+        <h2>Recent Complaints</h2>
+
+        {% if complaints %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for complaint in complaints %}
+
+                    <tr>
+
+                        <td>{{ complaint.complaint_number }}</td>
+
+                        <td>{{ complaint.category_name or 'N/A' }}</td>
+
+                        <td>{{ complaint.description }}</td>
+
+                        <td>{{ complaint.created_at }}</td>
+
+                        <td>
+                            <span class="status-badge">
+                            {{ complaint.status.replace('_', ' ') }}
+                        </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('complaints.track_complaint', complaint_id=complaint.complaint_id) }}" class="nav-button">
+                            Track
+                        </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No Complaints Yet</h3>
+            <p>You haven't reported any public issues.</p>
+            <p>Use the Report New Issue button to get started.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

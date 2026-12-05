@@ -1,0 +1,264 @@
+{% extends "base.html" %} {% block title %}Report an Issue | CivicEye{% endblock %} {% block content %}
+
+<div class="report-container">
+
+    <div class="report-header">
+        <h1>Report a Public Issue</h1>
+        <p>Help make your community better by reporting public problems.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('complaints.report_issue') }}" enctype="multipart/form-data" class="report-form">
+
+        <!-- Category -->
+        <div class="form-group">
+            <label>Issue Category *</label>
+
+            <select name="category_id" required>
+                <option value="">Select Issue Category</option>
+
+                {% for category in categories %}
+                <option value="{{ category.category_id }}">
+                    {{ category.category_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+            <label>Problem Description *</label>
+
+            <textarea name="description" rows="5" placeholder="Describe the public issue in detail..." required minlength="10" maxlength="2000"></textarea>
+        </div>
+
+        <!-- Image -->
+        <div class="form-group">
+            <label>Upload Issue Photograph *</label>
+
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" required>
+
+            <small>Accepted formats: JPG, JPEG, PNG, WEBP.</small>
+        </div>
+
+        <!-- City -->
+        <div class="form-group">
+            <h3>Location Details</h3>
+
+            <label>City</label>
+
+            <input type="text" value="Coimbatore, Tamil Nadu" disabled>
+        </div>
+
+        <!-- GPS Location -->
+        <div class="form-group">
+
+            <label>Issue Location on Map *</label>
+
+            <p class="location-description">
+                Capture your current location or select the exact issue location manually on the map.
+            </p>
+
+            <button type="button" class="location-btn" onclick="getLocation()">
+
+                📍 Capture My Current Location
+
+            </button>
+
+            <p id="location-message">
+                Location not selected yet.
+            </p>
+
+            <p>
+                <strong>
+                    You can also click anywhere on the map or drag
+                    the marker to select the issue location.
+                </strong>
+            </p>
+
+            <input type="hidden" name="latitude" id="latitude">
+
+            <input type="hidden" name="longitude" id="longitude">
+
+            <div id="map"></div>
+
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="submit-btn">
+            Submit Complaint
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Leaflet Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // =====================================
+    // LEAFLET MAP INITIALIZATION
+    // =====================================
+
+    let map = L.map('map').setView([11.0168, 76.9558], 12);
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    let marker = null;
+
+    const message = document.getElementById("location-message");
+
+
+    // =====================================
+    // UPDATE SELECTED LOCATION
+    // =====================================
+
+    function updateLocation(latitude, longitude) {
+
+        document.getElementById("latitude").value = latitude;
+
+        document.getElementById("longitude").value = longitude;
+
+        message.innerText =
+            "Selected Location: " +
+            latitude.toFixed(6) + ", " +
+            longitude.toFixed(6);
+
+        if (marker) {
+
+            marker.setLatLng([latitude, longitude]);
+
+        } else {
+
+            marker = L.marker(
+                [latitude, longitude], {
+                    draggable: true
+                }
+            ).addTo(map);
+
+            marker.bindPopup("Reported Issue Location").openPopup();
+
+            marker.on('dragend', function(event) {
+
+                const position = event.target.getLatLng();
+
+                updateLocation(position.lat, position.lng);
+
+            });
+
+        }
+
+    }
+
+
+    // =====================================
+    // MANUAL MAP LOCATION SELECTION
+    // =====================================
+
+    map.on('click', function(event) {
+
+        const latitude = event.latlng.lat;
+
+        const longitude = event.latlng.lng;
+
+        updateLocation(latitude, longitude);
+
+        message.innerText += " (Manually selected)";
+
+    });
+
+
+    // =====================================
+    // CAPTURE CURRENT GPS LOCATION
+    // =====================================
+
+    function getLocation() {
+
+        if (!navigator.geolocation) {
+
+            message.innerText =
+                "GPS location is not supported by this browser.";
+
+            return;
+
+        }
+
+        message.innerText = "Detecting your current location...";
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                const latitude = position.coords.latitude;
+
+                const longitude = position.coords.longitude;
+
+                updateLocation(latitude, longitude);
+
+                map.setView([latitude, longitude], 17);
+
+                marker.openPopup();
+
+                message.innerText =
+                    "Current GPS location captured! " +
+                    "You can still adjust it on the map.";
+
+            },
+
+            function(error) {
+
+                message.innerText =
+                    "Unable to capture GPS location. " +
+                    "You can select the location manually on the map.";
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+
+        );
+
+    }
+
+
+    // =====================================
+    // FORM VALIDATION
+    // =====================================
+
+    document.querySelector(".report-form").addEventListener(
+        "submit",
+        function(event) {
+
+            const latitude =
+                document.getElementById("latitude").value;
+
+            const longitude =
+                document.getElementById("longitude").value;
+
+            if (!latitude || !longitude) {
+
+                event.preventDefault();
+
+                message.innerText =
+                    "Please capture or manually select the issue location.";
+
+                alert(
+                    "Please select the issue location before submitting."
+                );
+
+            }
+
+        }
+    );
+</script>
+
+{% endblock %}

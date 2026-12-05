@@ -1,0 +1,110 @@
+{% extends "base.html" %} {% block title %}Super Admin Dashboard | CivicEye{% endblock %} {% block content %}
+
+<div class="admin-container">
+
+    <!-- HEADER -->
+
+    <div class="admin-header">
+
+        <div>
+            <h1>Super Admin Dashboard</h1>
+            <p>Welcome, {{ session.get('full_name') }}!</p>
+            <p>Monitor and manage the CivicEye platform.</p>
+        </div>
+
+        <div class="admin-label">
+            SUPER ADMIN
+        </div>
+
+    </div>
+
+
+    <!-- USER STATISTICS -->
+
+    <h2 class="admin-section-title">User Overview</h2>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <h3>Total Users</h3>
+            <p>{{ user_stats.total_users or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Total Citizens</h3>
+            <p>{{ user_stats.total_citizens or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Total Officials</h3>
+            <p>{{ user_stats.total_officials or 0 }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- COMPLAINT STATISTICS -->
+
+    <h2 class="admin-section-title">Complaint Overview</h2>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <h3>Total Complaints</h3>
+            <p>{{ complaint_stats.total_complaints or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card reported">
+            <h3>Reported</h3>
+            <p>{{ complaint_stats.reported or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card verified">
+            <h3>Verified</h3>
+            <p>{{ complaint_stats.verified or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card progress">
+            <h3>In Progress</h3>
+            <p>{{ complaint_stats.in_progress or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card resolved">
+            <h3>Resolved</h3>
+            <p>{{ complaint_stats.resolved or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card rejected">
+            <h3>Rejected</h3>
+            <p>{{ complaint_stats.rejected or 0 }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- SYSTEM OVERVIEW -->
+
+    <h2 class="admin-section-title">System Overview</h2>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <h3>Departments</h3>
+            <p>{{ department_stats.total_departments or 0 }}</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <h3>Issue Categories</h3>
+            <p>{{ category_stats.total_categories or 0 }}</p>
+        </div>
+
+    </div>
+
+
+
+
+</div>
+
+</div>
+
+{% endblock %}

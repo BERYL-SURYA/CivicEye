@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CivicEye - Citizen Registration</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body class="login-page">
+
+    <div class="login-wrapper">
+
+        <!-- LEFT SIDE -->
+
+        <div class="login-left">
+
+            <div class="login-brand">
+                Civic<span>Eye</span>
+            </div>
+
+            <div class="login-intro">
+
+                <h1>Be a Part of<br> a <span>Better City.</span>
+                </h1>
+
+                <p>
+                    Join CivicEye and become a part of the movement towards cleaner, safer and smarter communities.
+                </p>
+
+                <div class="login-features">
+
+                    <div class="login-feature">
+                        <span>01</span>
+                        <div>
+                            <h3>Join CivicEye</h3>
+                            <p>Create your citizen account easily.</p>
+                        </div>
+                    </div>
+
+                    <div class="login-feature">
+                        <span>02</span>
+                        <div>
+                            <h3>Report Problems</h3>
+                            <p>Bring public issues to municipal attention.</p>
+                        </div>
+                    </div>
+
+                    <div class="login-feature">
+                        <span>03</span>
+                        <div>
+                            <h3>Make a Difference</h3>
+                            <p>Help build a better community.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="login-left-footer">
+                Smart Cities. Better Living.
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="login-right">
+
+            <div class="login-card">
+
+                <div class="login-card-heading">
+
+                    <div class="login-icon">CE</div>
+
+                    <h2>Create Account</h2>
+
+                    <p>
+                        Register as a citizen to get started with CivicEye.
+                    </p>
+
+                </div>
+
+
+                <!-- FLASH MESSAGES -->
+
+                {% with messages = get_flashed_messages() %} {% for message in messages %}
+
+                <div class="login-message">
+                    {{ message }}
+                </div>
+
+                {% endfor %} {% endwith %}
+
+
+                <!-- REGISTRATION FORM -->
+
+                <form method="POST">
+
+                    <div class="login-input-group">
+
+                        <label for="full_name">Full Name</label>
+
+                        <input type="text" id="full_name" name="full_name" placeholder="Enter your full name" autocomplete="name" required>
+
+                    </div>
+
+
+                    <div class="login-input-group">
+
+                        <label for="email">Email Address</label>
+
+                        <input type="email" id="email" name="email" placeholder="Enter your email address" autocomplete="email" required>
+
+                    </div>
+
+
+                    <div class="login-input-group">
+
+                        <label for="phone">Phone Number</label>
+
+                        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" autocomplete="tel">
+
+                    </div>
+
+
+                    <div class="login-input-group">
+
+                        <label for="password">Password</label>
+
+                        <input type="password" id="password" name="password" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password" required>
+
+                    </div>
+
+
+                    <button type="submit" class="login-submit">
+                        Create Account
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+
+                <div class="login-divider">
+                    <span>OR</span>
+                </div>
+
+
+                <div class="login-register">
+
+                    <p>Already have an account?</p>
+
+                    <a href="{{ url_for('auth.login') }}">
+                        Sign In
+                    </a>
+
+                </div>
+
+
+                <div class="login-card-footer">
+                    © 2026 CivicEye. All Rights Reserved.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

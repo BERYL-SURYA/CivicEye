@@ -1,0 +1,276 @@
+{% extends "base.html" %} {% block title %}Complaint Details | CivicEye{% endblock %} {% block content %}
+
+<div class="dashboard-container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Complaint Details</h1>
+            <p>Review the reported public issue.</p>
+        </div>
+
+        <a href="{{ url_for('auth.official_dashboard') }}" class="nav-button">
+            Back to Dashboard
+        </a>
+    </div>
+
+
+    <!-- COMPLAINT INFORMATION -->
+
+    <div class="complaints-section">
+
+        <h2>Complaint Information</h2>
+
+        <table>
+            <tr>
+                <th>Complaint ID</th>
+                <td>{{ complaint.complaint_number }}</td>
+            </tr>
+
+            <tr>
+                <th>Category</th>
+                <td>{{ complaint.category_name or 'N/A' }}</td>
+            </tr>
+
+            <tr>
+                <th>Description</th>
+                <td>{{ complaint.description }}</td>
+            </tr>
+
+            <tr>
+                <th>Department</th>
+                <td>{{ complaint.department_name or 'Unassigned' }}</td>
+            </tr>
+
+            <tr>
+                <th>Priority</th>
+                <td>{{ complaint.priority or 'Normal' }}</td>
+            </tr>
+
+            <tr>
+                <th>Status</th>
+                <td>
+                    <span class="status-badge status-{{ complaint.status|lower }}">
+                        {{ complaint.status|replace('_', ' ') }}
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <th>Reported On</th>
+                <td>{{ complaint.created_at }}</td>
+            </tr>
+        </table>
+
+    </div>
+
+
+
+
+    <!-- OFFICIAL ACTIONS -->
+
+    {% if complaint.status == 'REPORTED' %}
+
+    <div class="card">
+
+        <h2>Official Actions</h2>
+
+        <form method="POST" action="{{ url_for('complaints.verify_complaint', complaint_id=complaint.complaint_id) }}" style="display:inline;">
+
+            <button type="submit" class="nav-button" onclick="return confirm('Are you sure you want to verify this complaint?');">
+            Verify Complaint
+        </button>
+
+        </form>
+
+        <form method="POST" action="{{ url_for('complaints.reject_complaint', complaint_id=complaint.complaint_id) }}" style="display:inline;">
+
+            <button type="submit" class="nav-button" onclick="return confirm('Are you sure you want to reject this complaint?');">
+            Reject Complaint
+        </button>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+    <!-- COMPLAINT STATUS MANAGEMENT -->
+
+    <div class="card">
+
+        <h2>Complaint Progress Management</h2>
+
+        {% if complaint.status == 'VERIFIED' %}
+
+        <form method="POST" action="{{ url_for('complaints.update_complaint_status', complaint_id=complaint.complaint_id) }}">
+
+            <input type="hidden" name="status" value="IN_PROGRESS">
+
+            <button type="submit" class="nav-button">
+                Mark as In Progress
+            </button>
+
+        </form>
+
+        {% elif complaint.status == 'IN_PROGRESS' %}
+
+        <form method="POST" action="{{ url_for('complaints.update_complaint_status', complaint_id=complaint.complaint_id) }}">
+
+            <input type="hidden" name="status" value="COMPLETED">
+
+            <button type="submit" class="nav-button">
+                Mark as Completed
+            </button>
+
+        </form>
+
+        {% elif complaint.status == 'COMPLETED' %}
+
+        <form method="POST" action="{{ url_for('complaints.update_complaint_status', complaint_id=complaint.complaint_id) }}">
+
+            <input type="hidden" name="status" value="CLOSURE_VERIFIED">
+
+            <button type="submit" class="nav-button">
+                Verify Completion & Close Complaint
+            </button>
+
+        </form>
+
+        {% elif complaint.status == 'CLOSURE_VERIFIED' %}
+
+        <p>This complaint has been successfully closed.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- CITIZEN INFORMATION -->
+
+    <div class="complaints-section">
+
+        <h2>Citizen Information</h2>
+
+        <table>
+            <tr>
+                <th>Citizen Name</th>
+                <td>{{ complaint.citizen_name or 'N/A' }}</td>
+            </tr>
+
+            <tr>
+                <th>Phone Number</th>
+                <td>{{ complaint.citizen_phone or 'N/A' }}</td>
+            </tr>
+        </table>
+
+    </div>
+
+
+    <!-- LOCATION INFORMATION -->
+
+    <div class="complaints-section">
+
+        <h2>Location Information</h2>
+
+        <table>
+            <tr>
+                <th>City</th>
+                <td>{{ complaint.city_name or 'N/A' }}</td>
+            </tr>
+
+            <tr>
+                <th>Assembly Constituency</th>
+                <td>{{ complaint.constituency_name or 'Not detected' }}</td>
+            </tr>
+
+            <tr>
+                <th>Latitude</th>
+                <td>{{ complaint.latitude }}</td>
+            </tr>
+
+            <tr>
+                <th>Longitude</th>
+                <td>{{ complaint.longitude }}</td>
+            </tr>
+        </table>
+
+        <div id="complaintMap" style="height: 350px; width: 100%; margin-top: 20px; border-radius: 10px;">
+        </div>
+
+    </div>
+
+
+    <!-- COMPLAINT PHOTOGRAPHS -->
+
+    <div class="complaints-section">
+
+        <h2>Uploaded Complaint Photographs</h2>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+
+            {% for image in images %}
+
+            <div>
+
+                <img src="{{ url_for('complaints.uploaded_file', filename=image.image_path) }}" alt="Complaint Photograph" style="width: 300px; max-width: 100%; border-radius: 10px;">
+
+                <p>Uploaded: {{ image.uploaded_at }}</p>
+
+            </div>
+
+            {% else %}
+
+            <p>No photographs available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- LEAFLET MAP -->
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const latitude = Number("{{ complaint.latitude }}");
+    const longitude = Number("{{ complaint.longitude }}");
+
+
+    if (
+        Number.isFinite(latitude) &&
+        Number.isFinite(longitude)
+    ) {
+
+        const map = L.map('complaintMap').setView(
+            [latitude, longitude],
+            16
+        );
+
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }
+        ).addTo(map);
+
+        L.marker([latitude, longitude])
+            .addTo(map)
+            .bindPopup('Reported Issue Location')
+            .openPopup();
+
+    } else {
+
+        document.getElementById("complaintMap").innerHTML =
+            "Location coordinates are unavailable.";
+
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %} {% block title %}Official Dashboard | CivicEye{% endblock %} {% block content %}
+
+<div class="dashboard-container">
+
+    <!-- DASHBOARD HEADER -->
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Official Dashboard</h1>
+            <p>Welcome, {{ session.get('full_name') }}!</p>
+            <p>Manage and monitor public complaints across all departments.</p>
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Complaints</h3>
+            <h2>{{ stats.total or 0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Reported</h3>
+            <h2>{{ stats.reported or 0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>In Progress</h3>
+            <h2>{{ stats.in_progress or 0 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed</h3>
+            <h2>{{ stats.completed or 0 }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- COMPLAINT MANAGEMENT -->
+
+    <div class="complaints-section">
+
+        <h2>Manage Complaints</h2>
+
+        <!-- DEPARTMENT FILTER -->
+
+        <div class="filter-container">
+
+            <label for="departmentFilter">
+                Filter by Department:
+            </label>
+
+            <select id="departmentFilter">
+
+                <option value="all">All Departments</option>
+
+                {% for department in departments %}
+
+                    <option value="{{ department.department_name }}">
+                        {{ department.department_name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- COMPLAINT TABLE -->
+
+        <div class="table-container">
+
+            <table id="complaintsTable">
+
+                <thead>
+
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Reported On</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for complaint in complaints %}
+
+                    <tr data-department="{{ complaint.department_name or 'Unassigned' }}">
+
+                        <td>
+                            {{ complaint.complaint_number }}
+                        </td>
+
+                        <td>
+                            {{ complaint.category_name or 'N/A' }}
+                        </td>
+
+                        <td>
+                            {{ complaint.description }}
+                        </td>
+
+                        <td>
+                            {{ complaint.department_name or 'Unassigned' }}
+                        </td>
+
+                        <td>
+                            {{ complaint.priority or 'Normal' }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-{{ complaint.status|lower }}">
+                                {{ complaint.status|replace('_', ' ') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ complaint.created_at }}
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('complaints.official_complaint_details', complaint_id=complaint.complaint_id) }}" class="nav-button">
+                                View
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty-message">
+                            No complaints have been reported yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DEPARTMENT FILTER SCRIPT -->
+
+<script>
+    document.getElementById("departmentFilter").addEventListener("change", function() {
+
+        const selectedDepartment = this.value;
+
+        const rows = document.querySelectorAll(
+            "#complaintsTable tbody tr[data-department]"
+        );
+
+        rows.forEach(function(row) {
+
+            const department = row.getAttribute("data-department");
+
+            if (
+                selectedDepartment === "all" ||
+                department === selectedDepartment
+            ) {
+
+                row.style.display = "";
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+    });
+</script>
+
+{% endblock %}

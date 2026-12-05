@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CivicEye{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            Civic<span>Eye</span>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">Home</a> {% if session.get('user_id') %} {% if session.get('role') == 'SUPER_ADMIN' %}
+
+            <a href="{{ url_for('super_admin.dashboard') }}">Dashboard</a> {% elif session.get('role') == 'OFFICIAL' %}
+
+            <a href="{{ url_for('auth.official_dashboard') }}">Dashboard</a> {% elif session.get('role') == 'CITIZEN' %}
+
+            <a href="{{ url_for('auth.dashboard') }}">Dashboard</a> {% endif %}
+
+            <a href="{{ url_for('auth.logout') }}">Logout</a> {% else %}
+
+            <a href="{{ url_for('auth.login') }}">Login</a>
+
+            <a href="{{ url_for('auth.register') }}" class="nav-button">
+                    Register
+                </a> {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- Flash Messages -->
+
+    <div class="messages">
+
+        {% with messages = get_flashed_messages() %} {% for message in messages %}
+
+        <p>{{ message }}</p>
+
+        {% endfor %} {% endwith %}
+
+    </div>
+
+
+    <!-- Main Content -->
+
+    {% block content %} {% endblock %}
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <h3>CivicEye</h3>
+
+        <p>Building smarter and cleaner communities.</p>
+
+        <p>© 2026 CivicEye. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>
